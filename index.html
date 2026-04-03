@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glow Up Lab 🧪</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel2: #1c2330;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --pink: #f778ba;
+    --purple: #bc8cff;
+    --orange: #ffa657;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --glow: rgba(88,166,255,0.15);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── TOP BAR ─── */
+  #topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  #topbar .logo { font-size: 1.2rem; font-weight: 900; letter-spacing: -0.5px; }
+  #topbar .logo span { color: var(--accent); }
+  .stat-pill {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 14px;
+    font-family: 'Space Mono', monospace; font-size: 0.78rem;
+  }
+  .stat-pill b { color: var(--accent); }
+  #progressRing { position: relative; width: 48px; height: 48px; }
+  #progressRing svg { transform: rotate(-90deg); }
+  #progressRing .ring-bg { fill: none; stroke: var(--border); stroke-width: 4; }
+  #progressRing .ring-fg { fill: none; stroke: var(--green); stroke-width: 4;
+    stroke-dasharray: 113; stroke-dashoffset: 113;
+    transition: stroke-dashoffset 0.6s ease; stroke-linecap: round; }
+  #ringScore {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 900; color: var(--green);
+  }
+  #scoreNum { font-size: 0.8rem; font-weight: 900; color: var(--yellow); font-family: 'Space Mono', monospace; }
+
+  /* ─── MAIN LAYOUT ─── */
+  #main {
+    display: grid; grid-template-columns: 260px 1fr 260px;
+    gap: 16px; padding: 16px; max-width: 1200px; margin: 0 auto;
+    min-height: calc(100vh - 58px);
+  }
+
+  /* ─── PANELS ─── */
+  .panel {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+  }
+  .panel-title {
+    font-size: 0.7rem; font-weight: 900; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .panel-title span { font-size: 1rem; }
+
+  /* ─── SLIDERS ─── */
+  .hormone-row { margin-bottom: 18px; }
+  .hormone-label {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 0.85rem; font-weight: 700;
+  }
+  .hormone-val {
+    font-family: 'Space Mono', monospace; font-size: 0.75rem;
+    background: var(--panel2); padding: 2px 8px; border-radius: 6px;
+  }
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 6px;
+    border-radius: 4px; outline: none; cursor: pointer;
+    transition: all 0.2s;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; border: 2px solid var(--bg);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+  .slider-growth { background: linear-gradient(to right, #1f4e79, var(--accent)); }
+  .slider-growth::-webkit-slider-thumb { background: var(--accent); }
+  .slider-test { background: linear-gradient(to right, #4a2e00, var(--orange)); }
+  .slider-test::-webkit-slider-thumb { background: var(--orange); }
+  .slider-est { background: linear-gradient(to right, #4a0030, var(--pink)); }
+  .slider-est::-webkit-slider-thumb { background: var(--pink); }
+  .slider-adr { background: linear-gradient(to right, #2e4a00, var(--green)); }
+  .slider-adr::-webkit-slider-thumb { background: var(--green); }
+
+  .hormone-desc { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  /* ─── CENTER (ALEX) ─── */
+  #center { display: flex; flex-direction: column; gap: 12px; }
+
+  #chamber {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; min-height: 420px; overflow: hidden;
+  }
+  #chamber::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(88,166,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* RULER */
+  #ruler {
+    position: absolute; right: 16px; top: 30px; bottom: 30px;
+    width: 24px; display: flex; flex-direction: column; justify-content: space-between;
+    align-items: center;
+  }
+  .ruler-mark {
+    font-size: 0.55rem; font-family: 'Space Mono', monospace; color: var(--muted);
+    display: flex; align-items: center; gap: 3px;
+  }
+  .ruler-mark::before { content: '─'; font-size: 0.5rem; }
+  #heightIndicator {
+    position: absolute; right: 16px; width: 30px; height: 2px;
+    background: var(--accent); transition: top 0.8s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  /* ALEX SVG */
+  #alexWrap {
+    margin-top: 20px; position: relative; transition: transform 0.8s cubic-bezier(.34,1.56,.64,1);
+  }
+  #alexSvg { display: block; }
+
+  /* body change overlays */
+  .change-overlay { transition: opacity 0.5s ease; opacity: 0; }
+  .change-overlay.visible { opacity: 1; }
+
+  /* Heartbeat pulse */
+  #heartIcon {
+    position: absolute; top: 10px; left: 16px;
+    font-size: 1.4rem; opacity: 0;
+    transition: opacity 0.3s;
+  }
+  #heartIcon.visible { opacity: 1; }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    30% { transform: scale(1.35); }
+    60% { transform: scale(1.1); }
+  }
+  #heartIcon.pulse { animation: heartbeat var(--hb-speed, 1s) ease-in-out infinite; }
+
+  /* FACT BUBBLE */
+  #factBubble {
+    position: fixed; z-index: 200;
+    background: var(--panel2); border: 1px solid var(--accent);
+    border-radius: 12px; padding: 12px 16px; max-width: 260px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px var(--glow);
+    font-size: 0.82rem; line-height: 1.5;
+    pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  }
+  #factBubble.show { opacity: 1; }
+  #factBubble strong { color: var(--accent); display: block; margin-bottom: 4px; }
+
+  /* ALARM */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px) rotate(-1deg); }
+    40% { transform: translateX(8px) rotate(1deg); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  #alarmOverlay {
+    position: absolute; inset: 0; background: rgba(255,80,80,0.12);
+    border-radius: var(--radius); opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  #alarmOverlay.active { opacity: 1; animation: shake 0.5s ease 3; }
+  #alarmMsg {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #3d1a1a; border: 1px solid #ff5050;
+    border-radius: 10px; padding: 10px 16px;
+    font-size: 0.8rem; color: #ff9090; max-width: 260px; text-align: center;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  #alarmMsg.show { opacity: 1; }
+
+  /* AGE BADGE */
+  #ageBadge {
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    color: var(--muted); margin-top: 8px;
+  }
+  #ageBadge b { color: var(--text); font-size: 0.9rem; }
+
+  /* ─── MOOD ─── */
+  #moodBar {
+    height: 6px; border-radius: 3px;
+    background: linear-gradient(to right, #58a6ff, var(--pink));
+    width: 0%; transition: width 0.6s ease;
+    margin-top: 6px;
+  }
+  #moodLabel { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+  /* ─── CHANGE LOG ─── */
+  #logList { max-height: 320px; overflow-y: auto; }
+  #logList::-webkit-scrollbar { width: 4px; }
+  #logList::-webkit-scrollbar-track { background: transparent; }
+  #logList::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .log-entry {
+    display: flex; gap: 8px; align-items: flex-start;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    animation: slideIn 0.4s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .log-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .log-text { font-size: 0.78rem; line-height: 1.4; }
+  .log-text b { font-size: 0.72rem; opacity: 0.6; display: block; }
+
+  /* ─── BODY MAP ─── */
+  #bodyMapSection { display: none; }
+  #bodyMapSection.unlocked { display: block; }
+  #bodyMap {
+    background: var(--panel); border: 1px solid var(--green);
+    border-radius: var(--radius); padding: 16px;
+    box-shadow: 0 0 20px rgba(63,185,80,0.15);
+  }
+  .bodymap-title {
+    text-align: center; font-size: 1rem; font-weight: 900;
+    color: var(--green); margin-bottom: 12px; letter-spacing: 1px;
+  }
+  #mapHotspots { position: relative; }
+  .hotspot {
+    position: absolute; width: 26px; height: 26px;
+    border-radius: 50%; border: 2px solid;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 900;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .hotspot:hover { transform: scale(1.25); }
+  @keyframes glow-pulse {
+    0%,100% { box-shadow: 0 0 6px currentColor; }
+    50% { box-shadow: 0 0 18px currentColor; }
+  }
+  .hotspot { animation: glow-pulse 2s ease-in-out infinite; }
+
+  /* ─── REPORT ─── */
+  #reportSection { display: none; padding: 0; }
+  #reportSection.show { display: block; }
+  #report {
+    background: var(--panel); border: 1px solid var(--yellow);
+    border-radius: var(--radius); padding: 20px;
+    box-shadow: 0 0 30px rgba(210,153,34,0.2);
+  }
+  .report-header {
+    text-align: center; margin-bottom: 16px;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px;
+  }
+  .report-header h2 { font-size: 1.1rem; font-weight: 900; color: var(--yellow); }
+  .report-header p { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .report-col h3 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 8px; }
+  .report-item { font-size: 0.78rem; padding: 6px 0; border-bottom: 1px solid var(--border); line-height: 1.4; }
+  .badge {
+    display: inline-block; background: linear-gradient(135deg, var(--yellow), var(--orange));
+    color: #000; font-weight: 900; font-size: 0.8rem;
+    padding: 6px 16px; border-radius: 20px; margin: 0 auto;
+  }
+  .btn {
+    display: block; width: 100%; padding: 10px; border-radius: 8px;
+    border: none; cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem; font-weight: 900; transition: all 0.2s;
+    margin-top: 10px;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #79bfff; transform: translateY(-1px); }
+  .btn-secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  /* ─── COMPLETE STATE ─── */
+  #completeBanner {
+    display: none; text-align: center;
+    padding: 16px; margin-top: 12px;
+    background: linear-gradient(135deg, #1a2a1a, #162416);
+    border: 1px solid var(--green); border-radius: var(--radius);
+  }
+  #completeBanner.show { display: block; }
+
+  /* ─── SCREEN TRANSITIONS ─── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* step dots */
+  #stepDots { display: flex; gap: 6px; justify-content: center; padding: 8px 0; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border); transition: all 0.3s;
+  }
+  .dot.done { background: var(--green); }
+  .dot.active { background: var(--accent); transform: scale(1.4); }
+
+  /* AUDIO indicator */
+  #audioIndicator {
+    display: none; align-items: center; gap: 6px;
+    position: absolute; top: 12px; right: 50px;
+    font-size: 0.72rem; color: var(--orange);
+  }
+  #audioIndicator.show { display: flex; }
+  @keyframes soundWave {
+    0%,100% { transform: scaleY(1); }
+    50% { transform: scaleY(2); }
+  }
+  .wave-bar {
+    width: 3px; height: 10px; background: var(--orange);
+    border-radius: 2px;
+    animation: soundWave 0.5s ease-in-out infinite;
+  }
+  .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.2s; height: 6px; }
+
+  /* intro screen */
+  #introScreen {
+    position: fixed; inset: 0; z-index: 500;
+    background: var(--bg); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 20px;
+  }
+  #introScreen h1 { font-size: 2.8rem; font-weight: 900; letter-spacing: -1px; margin-bottom: 8px; }
+  #introScreen h1 span { color: var(--accent); }
+  #introScreen p { color: var(--muted); max-width: 420px; margin: 0 auto 24px; line-height: 1.6; }
+  .intro-badge {
+    display: inline-block; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .flask-anim { font-size: 4rem; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* body map mini (in right panel) */
+  #miniBodyMapContainer { position: relative; width: 100px; height: 200px; margin: 0 auto; }
+  #miniAlexBase { font-size: 4rem; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- INTRO SCREEN -->
+<div id="introScreen">
+  <div class="flask-anim">🧪</div>
+  <div class="intro-badge">🔬 Junior Biologist Programme</div>
+  <h1>Glow Up <span>Lab</span></h1>
+  <p>Welcome, Junior Biologist! Alex just turned 10 and is entering adolescence. Run experiments to discover how hormones change the body — step by step.</p>
+  <button class="btn btn-primary" onclick="startGame()" style="width:200px;margin:0 auto">Enter the Lab →</button>
+</div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logo">🧪 Glow Up <span>Lab</span></div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <div class="stat-pill">Age: <b id="ageDisplay">10</b></div>
+    <div class="stat-pill">Exp #<b id="expNum">1</b></div>
+    <div class="stat-pill">Score: <b id="scoreNum">0</b></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div id="progressRing">
+      <svg width="48" height="48" viewBox="0 0 48 48">
+        <circle class="ring-bg" cx="24" cy="24" r="18"/>
+        <circle class="ring-fg" id="ringArc" cx="24" cy="24" r="18"/>
+      </svg>
+      <div id="ringScore">0%</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- LEFT: SLIDERS -->
+  <div class="panel" id="sliderPanel">
+    <div class="panel-title"><span>⚗️</span> Hormone Controls</div>
+
+    <div class="hormone-row">
+      <div class="hormone-label" style="color:var(--accent)">
+        Growth Hormone
+        <span class="hormone-val" id="ghVal">0</span>
+      </div>
+      <input type="range" class="slider-growth" id="sliderGH" min="0" max="100" value="0" oninput="handleSlider('GH',this.value)">
+      <div class="hormone-desc">Controls height and bone growth</div>
+    </div>
+
+    <div class="hormone-row">
+      <div class="hormone-label" style="color:var(--orange)">
+        Testosterone
+        <span class="hormone-val" id="testVal">0</span>
+      </div>
+      <input type="range" class="slider-test" id="sliderTest" min="0" max="100" value="0" oninput="handleSlider('TEST',this.value)">
+      <div class="hormone-desc">Affects voice, muscle & facial hair</div>
+    </div>
+
+    <div class="hormone-row">
+      <div class="hormone-label" style="color:var(--pink)">
+        Estrogen
+        <span class="hormone-val" id="estVal">0</span>
+      </div>
+      <input type="range" class="slider-est" id="sliderEst" min="0" max="100" value="0" oninput="handleSlider('EST',this.value)">
+      <div class="hormone-desc">Affects body shape & mood</div>
+    </div>
+
+    <div class="hormone-row">
+      <div class="hormone-label" style="color:var(--green)">
+        Adrenaline
+        <span class="hormone-val" id="adrVal">0</span>
+      </div>
+      <input type="range" class="slider-adr" id="sliderAdr" min="0" max="100" value="0" oninput="handleSlider('ADR',this.value)">
+      <div class="hormone-desc">Controls heart rate & stress response</div>
+    </div>
+
+    <div id="stepDots">
+      <div class="dot active" id="dot0"></div>
+      <div class="dot" id="dot1"></div>
+      <div class="dot" id="dot2"></div>
+      <div class="dot" id="dot3"></div>
+    </div>
+
+    <div style="margin-top:12px;padding:10px;background:var(--panel2);border-radius:8px;font-size:0.75rem;color:var(--muted);border-left:3px solid var(--accent)">
+      💡 <b style="color:var(--text)">Tip:</b> Experiment with one slider at a time to see what each hormone does!
+    </div>
+
+    <div id="completeBanner" class="show" style="display:none">
+      <div style="font-size:1.5rem">🎉</div>
+      <div style="font-weight:900;color:var(--green);margin:4px 0">All experiments complete!</div>
+      <button class="btn btn-primary" onclick="showBodyMap()" style="margin-top:8px">Unlock Body Map →</button>
+    </div>
+  </div>
+
+  <!-- CENTER: ALEX -->
+  <div id="center">
+    <div id="chamber">
+      <div id="alarmOverlay"></div>
+
+      <div id="audioIndicator">
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        Voice deepening...
+      </div>
+      <div id="heartIcon">❤️</div>
+
+      <!-- RULER -->
+      <div id="ruler">
+        <div class="ruler-mark">180</div>
+        <div class="ruler-mark">160</div>
+        <div class="ruler-mark">140</div>
+        <div class="ruler-mark">120</div>
+      </div>
+      <div id="heightIndicator" style="top:220px"></div>
+
+      <!-- ALEX SVG -->
+      <div id="alexWrap">
+        <svg id="alexSvg" width="140" height="280" viewBox="0 0 140 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- Base body - gender neutral -->
+          <!-- Head -->
+          <circle cx="70" cy="45" r="32" fill="#f4c89a" stroke="#e0a870" stroke-width="1.5"/>
+          <!-- Eyes -->
+          <ellipse cx="58" cy="40" rx="5" ry="6" fill="#3a2a1a"/>
+          <ellipse cx="82" cy="40" rx="5" ry="6" fill="#3a2a1a"/>
+          <circle cx="60" cy="38" r="1.5" fill="white"/>
+          <circle cx="84" cy="38" r="1.5" fill="white"/>
+          <!-- Nose -->
+          <path d="M70 44 Q66 52 62 54 Q70 57 78 54 Q74 52 70 44" fill="#e09060" opacity="0.5"/>
+          <!-- Mouth neutral -->
+          <path d="M61 63 Q70 69 79 63" stroke="#c07050" stroke-width="2" fill="none" stroke-linecap="round" id="alexMouth"/>
+          <!-- Hair -->
+          <path d="M38 38 Q38 10 70 10 Q102 10 102 38 Q100 25 70 22 Q40 25 38 38Z" fill="#5c3d1a"/>
+          <path d="M38 38 Q34 42 36 50 Q40 45 40 38Z" fill="#5c3d1a"/>
+          <path d="M102 38 Q106 42 104 50 Q100 45 100 38Z" fill="#5c3d1a"/>
+          <!-- Neck -->
+          <rect x="62" y="75" width="16" height="18" rx="4" fill="#f4c89a" stroke="#e0a870" stroke-width="1"/>
+          <!-- Torso base -->
+          <path d="M40 93 Q40 85 70 83 Q100 85 100 93 L104 175 Q104 183 95 183 L45 183 Q36 183 36 175 Z" fill="#4a90d9" id="torsoBase"/>
+          <!-- Arms -->
+          <path d="M40 95 Q28 110 25 145 Q22 160 28 165 Q34 160 36 148 L42 115Z" fill="#f4c89a" id="armL"/>
+          <path d="M100 95 Q112 110 115 145 Q118 160 112 165 Q106 160 104 148 L98 115Z" fill="#f4c89a" id="armR"/>
+          <!-- Hands -->
+          <ellipse cx="27" cy="168" rx="8" ry="7" fill="#f4c89a"/>
+          <ellipse cx="113" cy="168" rx="8" ry="7" fill="#f4c89a"/>
+          <!-- Legs -->
+          <path d="M45 183 L38 270 Q38 278 46 278 L54 278 Q58 278 58 270 L62 183Z" fill="#2d5fa3" id="legL"/>
+          <path d="M95 183 L102 270 Q102 278 94 278 L86 278 Q82 278 82 270 L78 183Z" fill="#2d5fa3" id="legR"/>
+          <!-- Shoes -->
+          <ellipse cx="45" cy="274" rx="12" ry="6" fill="#222"/>
+          <ellipse cx="95" cy="274" rx="12" ry="6" fill="#222"/>
+
+          <!-- CHANGE OVERLAYS (hidden by default) -->
+          <!-- Muscle definition (Testosterone) -->
+          <g id="muscleOverlay" class="change-overlay">
+            <ellipse cx="32" cy="130" rx="9" ry="14" fill="#e8a060" opacity="0.4"/>
+            <ellipse cx="108" cy="130" rx="9" ry="14" fill="#e8a060" opacity="0.4"/>
+            <ellipse cx="55" cy="125" rx="10" ry="8" fill="#e8a060" opacity="0.25"/>
+            <ellipse cx="85" cy="125" rx="10" ry="8" fill="#e8a060" opacity="0.25"/>
+          </g>
+          <!-- Facial hair dots (Testosterone) -->
+          <g id="facialHairOverlay" class="change-overlay">
+            <circle cx="57" cy="68" r="1.5" fill="#5c3d1a" opacity="0.7"/>
+            <circle cx="63" cy="70" r="1.5" fill="#5c3d1a" opacity="0.7"/>
+            <circle cx="70" cy="71" r="1.5" fill="#5c3d1a" opacity="0.7"/>
+            <circle cx="77" cy="70" r="1.5" fill="#5c3d1a" opacity="0.7"/>
+            <circle cx="83" cy="68" r="1.5" fill="#5c3d1a" opacity="0.7"/>
+            <circle cx="60" cy="65" r="1" fill="#5c3d1a" opacity="0.5"/>
+            <circle cx="80" cy="65" r="1" fill="#5c3d1a" opacity="0.5"/>
+          </g>
+          <!-- Body shape shift (Estrogen) -->
+          <g id="bodyShapeOverlay" class="change-overlay">
+            <ellipse cx="52" cy="115" rx="8" ry="9" fill="#f778ba" opacity="0.3"/>
+            <ellipse cx="88" cy="115" rx="8" ry="9" fill="#f778ba" opacity="0.3"/>
+            <path d="M42 155 Q30 160 35 175 Q45 185 45 183" fill="#f778ba" opacity="0.2"/>
+            <path d="M98 155 Q110 160 105 175 Q95 185 95 183" fill="#f778ba" opacity="0.2"/>
+          </g>
+          <!-- Mood flicker (Estrogen) -->
+          <g id="moodOverlay" class="change-overlay">
+            <circle cx="70" cy="20" r="12" fill="none" stroke="#f778ba" stroke-width="2" opacity="0.6" stroke-dasharray="4,3"/>
+          </g>
+          <!-- Adrenaline sweat dots -->
+          <g id="adrOverlay" class="change-overlay">
+            <circle cx="52" cy="30" r="2" fill="#58a6ff" opacity="0.6"/>
+            <circle cx="48" cy="22" r="1.5" fill="#58a6ff" opacity="0.5"/>
+            <circle cx="88" cy="30" r="2" fill="#58a6ff" opacity="0.6"/>
+            <circle cx="92" cy="22" r="1.5" fill="#58a6ff" opacity="0.5"/>
+          </g>
+
+          <!-- Invisible hotspot zones -->
+          <rect id="zone-throat" x="55" y="60" width="30" height="22" fill="transparent" style="cursor:pointer"/>
+          <rect id="zone-muscle" x="20" y="100" width="25" height="50" fill="transparent" style="cursor:pointer"/>
+          <rect id="zone-chest" x="45" y="100" width="50" height="40" fill="transparent" style="cursor:pointer"/>
+          <rect id="zone-hips" x="35" y="155" width="70" height="30" fill="transparent" style="cursor:pointer"/>
+          <circle id="zone-heart" cx="60" cy="115" r="12" fill="transparent" style="cursor:pointer"/>
+        </svg>
+      </div>
+
+      <div id="ageBadge">Alex — Age <b id="alexAge">10</b></div>
+
+      <div id="alarmMsg">⚠️ Whoa! The body releases hormones gradually — it's a carefully timed system, not a light switch! Resetting...</div>
+    </div>
+
+    <!-- MOOD / VOICE BAR -->
+    <div class="panel" id="moodPanel" style="padding:12px 16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--muted)">
+        <span>😐 Mood</span>
+        <span id="moodText">Neutral</span>
+        <span>❤️‍🔥</span>
+      </div>
+      <div id="moodBar"></div>
+    </div>
+
+    <!-- BODY MAP (unlocks later) -->
+    <div id="bodyMapSection">
+      <div id="bodyMap">
+        <div class="bodymap-title">🗺 Interactive Body Map — Unlocked!</div>
+        <p style="text-align:center;font-size:0.75rem;color:var(--muted);margin-bottom:12px">Tap each glowing hotspot to learn more!</p>
+        <div id="mapHotspots" style="position:relative;height:300px">
+          <!-- hotspots injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORT BUTTON -->
+    <div id="reportSection">
+      <div id="report">
+        <div class="report-header">
+          <div style="font-size:2rem">📓</div>
+          <h2>Change Log Report</h2>
+          <p>All discoveries from your experiments</p>
+        </div>
+        <div class="report-grid">
+          <div class="report-col">
+            <h3>Physical Changes</h3>
+            <div id="reportPhysical"></div>
+          </div>
+          <div class="report-col">
+            <h3>Why It Happens</h3>
+            <div id="reportWhy"></div>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div class="badge">🏆 Lab Genius Badge Unlocked!</div>
+        </div>
+        <button class="btn btn-secondary" onclick="window.print()" style="margin-top:12px">🖨️ Print as Study Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: CHANGE LOG -->
+  <div class="panel" id="logPanel">
+    <div class="panel-title"><span>📒</span> Change Log</div>
+    <div id="logList">
+      <div style="font-size:0.78rem;color:var(--muted);text-align:center;padding:20px 0">
+        Start experimenting to log discoveries!
+      </div>
+    </div>
+    <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px">
+      <div style="font-size:0.7rem;color:var(--muted);display:flex;justify-content:space-between">
+        <span>Discoveries:</span>
+        <span id="logCount" style="color:var(--accent);font-weight:900">0 / 8</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FACT BUBBLE -->
+<div id="factBubble"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────
+const state = {
+  score: 0,
+  age: 10,
+  expNum: 1,
+  sliders: { GH: 0, TEST: 0, EST: 0, ADR: 0 },
+  logged: new Set(),
+  hotspotsSeen: new Set(),
+  experimentsComplete: new Set(),
+  alarmActive: false,
+  factTimeout: null,
+  logEntries: [],
+};
+
+const TOTAL_DISCOVERIES = 8;
+
+const FACTS = {
+  GH_HEIGHT: {
+    color: 'var(--accent)',
+    title: '📏 Growth Hormone — Height',
+    body: 'Growth hormone signals your bones to grow longer. During puberty, surges of this hormone cause growth spurts!',
+    physical: 'Alex grows taller',
+    why: 'Growth hormone tells the long bones to elongate',
+  },
+  GH_BONE: {
+    color: 'var(--accent)',
+    title: '🦴 Bone Remodelling',
+    body: 'Bones don\'t just get taller — they also widen and strengthen. The skeleton slowly shifts into an adult shape.',
+    physical: 'Bone structure broadens',
+    why: 'Hormones stimulate bone density and width increase',
+  },
+  TEST_VOICE: {
+    color: 'var(--orange)',
+    title: '🗣️ Larynx Growth',
+    body: 'The larynx (voice box) grows larger due to testosterone — this is what causes the voice to deepen, sometimes called "voice breaking."',
+    physical: 'Voice deepens',
+    why: 'Testosterone enlarges the larynx and vocal cords',
+  },
+  TEST_MUSCLE: {
+    color: 'var(--orange)',
+    title: '💪 Muscle Development',
+    body: 'Testosterone promotes muscle protein synthesis — muscles grow larger and stronger, especially with physical activity.',
+    physical: 'Muscle definition increases',
+    why: 'Testosterone stimulates muscle fibre growth',
+  },
+  TEST_HAIR: {
+    color: 'var(--orange)',
+    title: '🧔 Facial Hair',
+    body: 'Testosterone activates hair follicles on the face. Fine hair gradually becomes coarser facial hair during puberty.',
+    physical: 'Facial hair begins to appear',
+    why: 'Testosterone activates dormant hair follicles',
+  },
+  EST_SHAPE: {
+    color: 'var(--pink)',
+    title: '🩺 Body Composition',
+    body: 'Estrogen redistributes body fat to the hips and bust area, changing the overall body silhouette.',
+    physical: 'Body shape and curves develop',
+    why: 'Estrogen directs fat distribution to hips and chest',
+  },
+  EST_MOOD: {
+    color: 'var(--pink)',
+    title: '🧠 Mood & Emotions',
+    body: 'Estrogen affects neurotransmitters in the brain including serotonin and dopamine — this can cause mood fluctuations.',
+    physical: 'Mood becomes more variable',
+    why: 'Estrogen influences brain chemistry and emotions',
+  },
+  ADR_HEART: {
+    color: 'var(--green)',
+    title: '❤️ Fight-or-Flight',
+    body: 'Adrenaline (epinephrine) is released in stress or excitement. It speeds up heart rate, sharpens focus and prepares the body for action.',
+    physical: 'Heart rate and alertness increase',
+    why: 'Adrenaline prepares the body for action (fight or flight)',
+  },
+};
+
+// ─── HELPERS ─────────────────────────────────────
+function updateScore(delta) {
+  state.score += delta;
+  document.getElementById('scoreNum').textContent = state.score;
+  const pct = Math.min(100, Math.round((state.score / 160) * 100));
+  const offset = 113 - (113 * pct / 100);
+  document.getElementById('ringArc').style.strokeDashoffset = offset;
+  document.getElementById('ringScore').textContent = pct + '%';
+}
+
+function addLog(key) {
+  if (state.logged.has(key)) return;
+  state.logged.add(key);
+  const f = FACTS[key];
+  state.logEntries.push(f);
+
+  // clear placeholder
+  const list = document.getElementById('logList');
+  if (list.querySelector('div[style]')) list.innerHTML = '';
+
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = `
+    <div class="log-dot" style="background:${f.color}"></div>
+    <div class="log-text">
+      <b style="color:${f.color}">${f.title}</b>
+      ${f.physical}
+    </div>`;
+  list.appendChild(entry);
+  document.getElementById('logCount').textContent = `${state.logged.size} / ${TOTAL_DISCOVERIES}`;
+  updateScore(10);
+
+  // Check all done
+  if (state.logged.size >= TOTAL_DISCOVERIES) {
+    setTimeout(() => document.getElementById('completeBanner').style.display = 'block', 500);
+  }
+}
+
+function showFact(key, x, y) {
+  const f = FACTS[key];
+  const el = document.getElementById('factBubble');
+  el.innerHTML = `<strong style="color:${f.color}">${f.title}</strong>${f.body}`;
+  el.style.left = Math.min(x, window.innerWidth - 280) + 'px';
+  el.style.top = (y - 80) + 'px';
+  el.classList.add('show');
+  clearTimeout(state.factTimeout);
+  state.factTimeout = setTimeout(() => el.classList.remove('show'), 4500);
+}
+
+function showAlarm() {
+  state.alarmActive = true;
+  const overlay = document.getElementById('alarmOverlay');
+  const msg = document.getElementById('alarmMsg');
+  overlay.classList.add('active');
+  msg.classList.add('show');
+  setTimeout(() => {
+    overlay.classList.remove('active');
+    msg.classList.remove('show');
+    state.alarmActive = false;
+    // reset all sliders
+    ['GH','TEST','EST','ADR'].forEach(h => {
+      state.sliders[h] = 0;
+      document.getElementById('slider' + (h === 'GH' ? 'GH' : h === 'TEST' ? 'Test' : h === 'EST' ? 'Est' : 'Adr')).value = 0;
+      document.getElementById((h.toLowerCase() === 'gh' ? 'gh' : h.toLowerCase() === 'test' ? 'test' : h.toLowerCase() === 'est' ? 'est' : 'adr') + 'Val').textContent = 0;
+    });
+    applyAllChanges();
+  }, 3000);
+}
+
+// ─── SLIDER LOGIC ─────────────────────────────────
+function handleSlider(hormone, rawVal) {
+  const val = parseInt(rawVal);
+
+  const idMap = { GH: 'ghVal', TEST: 'testVal', EST: 'estVal', ADR: 'adrVal' };
+  document.getElementById(idMap[hormone]).textContent = val;
+  state.sliders[hormone] = val;
+
+  // Alarm: if >1 slider above 60
+  const highCount = Object.values(state.sliders).filter(v => v > 60).length;
+  if (highCount > 1 && !state.alarmActive) { showAlarm(); return; }
+
+  applyAllChanges();
+  logDiscoveries(hormone, val);
+  updateAge();
+  updateExperiment(hormone);
+}
+
+function applyAllChanges() {
+  const { GH, TEST, EST, ADR } = state.sliders;
+
+  // Height
+  const heightPct = GH / 100;
+  const alexWrap = document.getElementById('alexWrap');
+  alexWrap.style.transform = `scaleY(${1 + heightPct * 0.25})`;
+  const rulerTop = 220 - heightPct * 140;
+  document.getElementById('heightIndicator').style.top = rulerTop + 'px';
+
+  // Testosterone effects
+  document.getElementById('muscleOverlay').style.opacity = TEST / 100;
+  document.getElementById('facialHairOverlay').style.opacity = TEST / 100;
+  const audioInd = document.getElementById('audioIndicator');
+  if (TEST > 50) audioInd.classList.add('show'); else audioInd.classList.remove('show');
+
+  // Estrogen effects
+  document.getElementById('bodyShapeOverlay').style.opacity = EST / 100;
+  document.getElementById('moodOverlay').style.opacity = EST > 30 ? EST / 100 : 0;
+  const moodPct = (EST / 100) * 70 + (ADR / 100) * 30;
+  document.getElementById('moodBar').style.width = moodPct + '%';
+  const moodLabels = ['Neutral','A bit emotional','Mood fluctuating','Emotionally charged'];
+  document.getElementById('moodText').textContent = moodLabels[Math.min(3, Math.floor(moodPct / 26))];
+
+  // Adrenaline
+  document.getElementById('adrOverlay').style.opacity = ADR / 100;
+  const heartIcon = document.getElementById('heartIcon');
+  if (ADR > 20) {
+    heartIcon.classList.add('visible');
+    heartIcon.style.setProperty('--hb-speed', (1 - ADR/150) + 's');
+    if (ADR > 40) heartIcon.classList.add('pulse'); else heartIcon.classList.remove('pulse');
+  } else {
+    heartIcon.classList.remove('visible','pulse');
+  }
+
+  // Mouth expression
+  const mouthEl = document.getElementById('alexMouth');
+  if (ADR > 60) mouthEl.setAttribute('d','M61 63 Q70 60 79 63'); // surprised
+  else if (EST > 60 || (ADR > 30 && EST > 30)) mouthEl.setAttribute('d','M61 63 Q70 67 79 63'); // slight smile
+  else mouthEl.setAttribute('d','M61 63 Q70 69 79 63'); // neutral
+}
+
+function logDiscoveries(hormone, val) {
+  if (val > 40) {
+    if (hormone === 'GH') { addLog('GH_HEIGHT'); if (val > 70) addLog('GH_BONE'); }
+    if (hormone === 'TEST') { addLog('TEST_VOICE'); if (val > 55) addLog('TEST_MUSCLE'); if (val > 70) addLog('TEST_HAIR'); }
+    if (hormone === 'EST') { addLog('EST_SHAPE'); if (val > 60) addLog('EST_MOOD'); }
+    if (hormone === 'ADR') { addLog('ADR_HEART'); }
+  }
+}
+
+function updateAge() {
+  const total = Object.values(state.sliders).reduce((a,b) => a+b, 0);
+  const newAge = Math.min(18, 10 + Math.floor(total / 80));
+  state.age = newAge;
+  document.getElementById('ageDisplay').textContent = newAge;
+  document.getElementById('alexAge').textContent = newAge;
+}
+
+function updateExperiment(hormone) {
+  state.experimentsComplete.add(hormone);
+  const expMap = { GH: 0, TEST: 1, EST: 2, ADR: 3 };
+  const idx = expMap[hormone];
+  if (state.sliders[hormone] > 30) {
+    document.getElementById('dot' + idx).className = 'dot done';
+  }
+  state.expNum = state.experimentsComplete.size + 1;
+  document.getElementById('expNum').textContent = state.experimentsComplete.size;
+}
+
+// ─── ZONE CLICKS (fact bubbles on Alex) ─────────
+document.getElementById('zone-throat').addEventListener('click', e => {
+  if (state.sliders.TEST > 30) showFact('TEST_VOICE', e.clientX, e.clientY);
+});
+document.getElementById('zone-muscle').addEventListener('click', e => {
+  if (state.sliders.TEST > 40) showFact('TEST_MUSCLE', e.clientX, e.clientY);
+});
+document.getElementById('zone-chest').addEventListener('click', e => {
+  if (state.sliders.EST > 40) showFact('EST_SHAPE', e.clientX, e.clientY);
+  else if (state.sliders.GH > 30) showFact('GH_HEIGHT', e.clientX, e.clientY);
+});
+document.getElementById('zone-hips').addEventListener('click', e => {
+  if (state.sliders.EST > 30) showFact('EST_SHAPE', e.clientX, e.clientY);
+});
+document.getElementById('zone-heart').addEventListener('click', e => {
+  if (state.sliders.ADR > 20) showFact('ADR_HEART', e.clientX, e.clientY);
+});
+
+// ─── BODY MAP ─────────────────────────────────────
+const hotspotDefs = [
+  { key: 'GH_HEIGHT', label: '📏', color: 'var(--accent)', left: '70%', top: '5%', tip: 'Height increase from Growth Hormone' },
+  { key: 'GH_BONE', label: '🦴', color: 'var(--accent)', left: '15%', top: '40%', tip: 'Bone broadening and density increase' },
+  { key: 'TEST_VOICE', label: '🎤', color: 'var(--orange)', left: '50%', top: '23%', tip: 'Larynx growth causes voice deepening' },
+  { key: 'TEST_MUSCLE', label: '💪', color: 'var(--orange)', left: '8%', top: '35%', tip: 'Testosterone builds muscle mass' },
+  { key: 'TEST_HAIR', label: '🧔', color: 'var(--orange)', left: '60%', top: '18%', tip: 'Facial hair from testosterone' },
+  { key: 'EST_SHAPE', label: '⚖️', color: 'var(--pink)', left: '35%', top: '55%', tip: 'Estrogen reshapes body composition' },
+  { key: 'EST_MOOD', label: '🧠', color: 'var(--pink)', left: '50%', top: '3%', tip: 'Estrogen affects mood and emotions' },
+  { key: 'ADR_HEART', label: '❤️', color: 'var(--green)', left: '25%', top: '30%', tip: 'Adrenaline raises heart rate' },
+];
+
+function showBodyMap() {
+  document.getElementById('bodyMapSection').classList.add('unlocked');
+  document.getElementById('completeBanner').style.display = 'none';
+
+  const container = document.getElementById('mapHotspots');
+  container.innerHTML = '';
+
+  hotspotDefs.forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'hotspot';
+    el.style.cssText = `left:${h.left};top:${h.top};color:${h.color};border-color:${h.color};background:${h.color}22`;
+    el.textContent = h.label;
+    el.title = h.tip;
+    el.addEventListener('click', (e) => {
+      state.hotspotsSeen.add(h.key);
+      el.style.transform = 'scale(1.4)';
+      el.style.background = h.color + '44';
+      setTimeout(() => { el.style.transform = ''; el.style.background = h.color + '22'; }, 300);
+      showFact(h.key, e.clientX, e.clientY);
+      if (state.hotspotsSeen.size >= hotspotDefs.length) {
+        updateScore(20);
+        setTimeout(showReport, 1000);
+      }
+    });
+    container.appendChild(el);
+  });
+
+  document.getElementById('bodyMapSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function showReport() {
+  const section = document.getElementById('reportSection');
+  section.classList.add('show');
+  const physical = document.getElementById('reportPhysical');
+  const why = document.getElementById('reportWhy');
+  physical.innerHTML = '';
+  why.innerHTML = '';
+  state.logEntries.forEach(f => {
+    const p = document.createElement('div'); p.className = 'report-item';
+    p.textContent = f.physical; physical.appendChild(p);
+    const w = document.createElement('div'); w.className = 'report-item';
+    w.textContent = f.why; why.appendChild(w);
+  });
+  updateScore(10);
+  section.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── INTRO ───────────────────────────────────────
+function startGame() {
+  document.getElementById('introScreen').style.display = 'none';
+}
+</script>
+</body>
+</html>
